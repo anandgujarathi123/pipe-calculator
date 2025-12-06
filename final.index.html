@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Master Pipe Calculator (Metric/Imp)</title>
+    <style>
+        body { font-family: 'Segoe UI', Roboto, Helvetica, sans-serif; background-color: #f4f6f8; max-width: 800px; margin: 2rem auto; padding: 20px; color: #333; }
+        
+        .container { background: white; padding: 2.5rem; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
+        
+        h2 { text-align: center; color: #1a202c; margin-top: 0; margin-bottom: 5px; font-weight: 700; }
+        .subtitle { text-align: center; color: #718096; font-size: 0.95rem; margin-bottom: 30px; }
+        
+        /* Grid Layout */
+        .grid-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+        
+        label { display: block; margin-bottom: 8px; font-weight: 600; font-size: 0.9rem; color: #4a5568; }
+        select, input { width: 100%; padding: 12px; border: 1px solid #cbd5e0; border-radius: 6px; font-size: 1rem; box-sizing: border-box; transition: border-color 0.2s; }
+        select:focus, input:focus { border-color: #3182ce; outline: none; box-shadow: 0 0 0 3px rgba(66, 153, 225, 0.2); }
+        
+        /* Auto-filled fields styling */
+        .auto-field { background-color: #ebf8ff; color: #2b6cb0; border-color: #bee3f8; font-weight: bold; }
+        input[readonly] { background-color: #edf2f7; color: #718096; cursor: not-allowed; }
+        
+        /* Section Dividers */
+        .section-title { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; color: #a0aec0; border-bottom: 1px solid #e2e8f0; margin-bottom: 15px; padding-bottom: 5px; font-weight: bold; }
+
+        /* Buttons */
+        .btn-group { display: flex; gap: 15px; margin-top: 25px; }
+        button { flex: 1; border: none; padding: 14px; font-size: 1rem; border-radius: 6px; cursor: pointer; transition: transform 0.1s; font-weight: 600; color: white; }
+        button:active { transform: translateY(1px); }
+        .btn-calc { background-color: #3182ce; }
+        .btn-calc:hover { background-color: #2c5282; }
+        .btn-pdf { background-color: #38a169; }
+        .btn-pdf:hover { background-color: #276749; }
+
+        /* Results */
+        #result { margin-top: 25px; padding: 20px; background-color: #f0fff4; border: 1px solid #c6f6d5; color: #22543d; border-radius: 8px; display: none; line-height: 1.6; }
+        .fail { background-color: #fff5f5; border-color: #fed7d7; color: #c53030; }
+        
+        .disclaimer { font-size: 0.75rem; color: #a0aec0; text-align: center; margin-top: 30px; }
+    </style>
+</head>
+<body>
+
+<div class="container" id="report-content">
+    <h2>Piping Material Calculator</h2>
+    <p class="subtitle">ASME B31.3 | Automated Spec & Stress Lookup</p>
+
+    <div class="section-title">1. Material Selection</div>
+    <div class="grid-row">
+        <div style="grid-column: span 2;">
+            <label>Pipe Material Specification:</label>
+            <select id="material" onchange="updateMaterialData()">
+                <optgroup label="Carbon Steel (CS)">
+                    <option value="A106B">ASTM A106 Gr B (Seamless)</option>
+                    <option value="A53B_S">ASTM A53 Gr B (Seamless)</option>
+                    <option value="A53B_E">ASTM A53 Gr B (ERW/Welded)</option>
+                    <option value="API5L_B">API 5L Gr B (Seamless)</option>
+                    <option value="A333_6">ASTM A333 Gr 6 (Low Temp)</option>
+                </optgroup>
+                <optgroup label="Stainless Steel (SS)">
+                    <option value="A312_304">ASTM A312 TP304 (Seamless)</option>
+                    <option value="A312_304L">ASTM A312 TP304L (Seamless)</option>
+                    <option value="A312_316">ASTM A312 TP316 (Seamless)</option>
+                    <option value="A312_316L">ASTM A312 TP316L (Seamless)</option>
+                    <option value="A312_321">ASTM A312 TP321 (Seamless)</option>
+                </optgroup>
+                <optgroup label="Alloy / Chrome-Moly">
+                    <option value="A335_P11">ASTM A335 P11 (1-1/4 Cr)</option>
+                    <option value="A335_P22">ASTM A335 P22 (2-1/4 Cr)</option>
+                    <option value="A335_P5">ASTM A335 P5 (5 Cr)</option>
+                    <option value="A335_P9">ASTM A335 P9 (9 Cr)</option>
+                </optgroup>
+            </select>
+        </div>
+    </div>
+
+    <div class="section-title">2. Design Conditions</div>
+    <div class="grid-row">
+        <div>
+            <label>Design Temperature (°C):</label>
+            <select id="temperature" onchange="updateStress()">
+                <option value="40">Ambient (≤ 40°C)</option>
+                <option value="100">100°C</option>
+                <option value="150">150°C</option>
+                <option value="200">200°C</option>
+                <option value="250">250°C</option>
+                <option value="300">300°C</option>
+                <option value="350">350°C</option>
+                <option value="400">400°C</option>
+                <option value="450">450°C</option>
+                <option value="500">500°C</option>
+                <option value="525">525°C</option>
+                <option value="550">550°C</option>
+            </select>
+        </div>
+        <div>
+            <label>Design Pressure (psig):</label>
+            <input type="number" id="pressure" placeholder="e.g. 500">
+        </div>
+    </div>
+
+    <div class="section-title">3. Code Factors (Auto-Filled)</div>
+    <div class="grid-row">
+        <div>
+            <label>Allowable Stress (S) [psi]:</label>
+            <input type="number" id="stress" class="auto-field" readonly>
+        </div>
+        <div>
+            <label>Quality Factor (E):</label>
+            <input type="number" id="quality" class="auto-field" step="0.01">
+        </div>
+    </div>
+    <div class="grid-row">
+        <div>
+            <label>Y Coefficient:</label>
+            <input type="number" id="yFactor" class="auto-field" readonly>
+        </div>
+        <div>
+            <label>Corrosion Allowance (in):</label>
+            <input type="number" id="corrosion" class="auto-field" step="0.001">
+        </div>
+    </div>
+
+    <div class="section-title">4. Pipe Sizing</div>
+    <div class="grid-row">
+        <div style="grid-column: span 2;">
+            <label>Nominal Pipe Size (NPS):</label>
+            <select id="nps">
+                <option value="2">2 inch</option>
+                <option value="3">3 inch</option>
+                <option value="4">4 inch</option>
+                <option value="6">6 inch</option>
+                <option value="8">8 inch</option>
+                <option value="10">10 inch</option>
+                <option value="12">12 inch</option>
+                <option value="14">14 inch</option>
+                <option value="16">16 inch</option>
+            </select>
+        </div>
+    </div>
+
+    <div id="result"></div>
+
+    <div class="btn-group" data-html2canvas-ignore="true">
+        <button class="btn-calc" onclick="calculate()">Calculate Thickness</button>
+        <button class="btn-pdf" onclick="downloadPDF()">Export PDF</button>
+    </div>
+</div>
+
+<div class="disclaimer">
+    Engineering Tool Only. Stress values are approximate per B31.3 (2020).
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+<script>
+    // === 1. COMPREHENSIVE MATERIAL DATABASE ===
+    // S = PSI values approximated for various Celsius temperatures
+    // Default CA: CS = 0.125" (3mm), SS = 0.0"
+    const materials = {
+        // --- CARBON STEEL ---
+        "A106B":   { type: "CS", E: 1.0,  ca: 0.125, stress: {40:20000, 100:20000, 150:20000, 200:20000, 250:19200, 300:18100, 350:17000, 400:15800, 450:14400, 500:12000} },
+        "A53B_S":  { type: "CS", E: 1.0,  ca: 0.125, stress: {40:20000, 100:20000, 150:20000, 200:20000, 250:19200, 300:18100, 350:17000, 400:15800, 450:14400, 500:12000} },
+        "A53B_E":  { type: "CS", E: 0.85, ca: 0.125, stress: {40:20000, 100:20000, 150:20000, 200:20000, 250:19200, 300:18100, 350:17000, 400:15800, 450:14400, 500:12000} }, // Note: E factor applied in logic
+        "API5L_B": { type: "CS", E: 1.0,  ca: 0.125, stress: {40:20000, 100:20000, 150:20000, 200:20000, 250:19200, 300:18100, 350:17000, 400:15800, 450:14400, 500:12000} },
+        "A333_6":  { type: "CS", E: 1.0,  ca: 0.125, stress: {40:20000, 100:20000, 150:20000, 200:20000, 250:19200, 300:18100, 350:17000, 400:15800, 450:14400} }, // Low temp
+
+        // --- STAINLESS STEEL ---
+        "A312_304":  { type: "SS", E: 1.0, ca: 0.0, stress: {40:20000, 100:20000, 150:19300, 200:17800, 250:16600, 300:15600, 350:14800, 400:14200, 450:13700, 500:13200, 550:12900} },
+        "A312_304L": { type: "SS", E: 1.0, ca: 0.0, stress: {40:16700, 100:16700, 150:16000, 200:14800, 250:13800, 300:13000, 350:12300, 400:11800, 450:11400} }, // L grade weaker
+        "A312_316":  { type: "SS", E: 1.0, ca: 0.0, stress: {40:20000, 100:20000, 150:19900, 200:18800, 250:17900, 300:17100, 350:16500, 400:15900, 450:15500, 500:15100, 550:14900} },
+        "A312_316L": { type: "SS", E: 1.0, ca: 0.0, stress: {40:16700, 100:16700, 150:16100, 200:14900, 250:13900, 300:13100, 350:12400, 400:11900, 450:11500} },
+        "A312_321":  { type: "SS", E: 1.0, ca: 0.0, stress: {40:20000, 100:20000, 150:19900, 200:18900, 250:18000, 300:17200, 350:16500, 400:15900, 450:15500, 500:15100} },
+
+        // --- ALLOY STEEL ---
+        "A335_P11": { type: "CS", E: 1.0, ca: 0.125, stress: {40:20000, 100:20000, 200:20000, 300:19500, 400:17500, 500:14900, 525:12000, 550:8000} },
+        "A335_P22": { type: "CS", E: 1.0, ca: 0.125, stress: {40:20000, 100:20000, 200:20000, 300:19500, 400:17900, 500:16000, 525:13000, 550:9000} },
+        "A335_P5":  { type: "CS", E: 1.0, ca: 0.125, stress: {40:20000, 100:20000, 200:20000, 300:19000, 400:17000, 500:14000, 525:10000} },
+        "A335_P9":  { type: "CS", E: 1.0, ca: 0.125, stress: {40:20000, 100:20000, 200:20000, 300:19500, 400:18000, 500:15500, 525:12000} }
+    };
+
+    // === 2. PIPE SCHEDULE DATABASE (B36.10 / B36.19) ===
+    const pipeDB = {
+        "2":  { od: 2.375,  schedules: [{n:"Sch 10", t:0.109}, {n:"Sch 40 (Std)", t:0.154}, {n:"Sch 80 (XS)", t:0.218}, {n:"Sch 160", t:0.344}] },
+        "3":  { od: 3.500,  schedules: [{n:"Sch 10", t:0.120}, {n:"Sch 40 (Std)", t:0.216}, {n:"Sch 80 (XS)", t:0.300}, {n:"Sch 160", t:0.438}] },
+        "4":  { od: 4.500,  schedules: [{n:"Sch 10", t:0.120}, {n:"Sch 40 (Std)", t:0.237}, {n:"Sch 80 (XS)", t:0.337}, {n:"Sch 120", t:0.438}, {n:"Sch 160", t:0.531}] },
+        "6":  { od: 6.625,  schedules: [{n:"Sch 10", t:0.134}, {n:"Sch 40 (Std)", t:0.280}, {n:"Sch 80 (XS)", t:0.432}, {n:"Sch 120", t:0.562}, {n:"Sch 160", t:0.719}] },
+        "8":  { od: 8.625,  schedules: [{n:"Sch 20", t:0.250}, {n:"Sch 40 (Std)", t:0.322}, {n:"Sch 80 (XS)", t:0.500}, {n:"Sch 160", t:0.906}] },
+        "10": { od: 10.750, schedules: [{n:"Sch 20", t:0.250}, {n:"Sch 40 (Std)", t:0.365}, {n:"Sch 60", t:0.500}, {n:"Sch 80 (XS)", t:0.594}] },
+        "12": { od: 12.750, schedules: [{n:"Sch 20", t:0.250}, {n:"Sch 40 (Std)", t:0.406}, {n:"Sch 80 (XS)", t:0.688}] },
+        "14": { od: 14.000, schedules: [{n:"Sch 20", t:0.312}, {n:"Sch 30", t:0.375}, {n:"Sch 40 (Std)", t:0.438}, {n:"Sch 80 (XS)", t:0.750}] },
+        "16": { od: 16.000, schedules: [{n:"Sch 20", t:0.312}, {n:"Sch 30", t:0.375}, {n:"Sch 40 (Std)", t:0.500}, {n:"Sch 80 (XS)", t:0.844}] }
+    };
+
+    // === 3. LOGIC FUNCTIONS ===
+
+    // Auto-update Stress, E, and CA when Material changes
+    function updateMaterialData() {
+        let matKey = document.getElementById("material").value;
+        let data = materials[matKey];
+
+        // 1. Set Quality Factor (E)
+        document.getElementById("quality").value = data.E;
+        
+        // 2. Set Default Corrosion Allowance (CA)
+        document.getElementById("corrosion").value = data.ca;
+        
+        // 3. Trigger Temp update to get new stress
+        updateStress();
+    }
+
+    // Determine Y Coefficient based on Temp & Type
+    function getYFactor(matType, tempC) {
+        // B31.3 Table 304.1.1 (Converted approx to Celsius)
+        // Ferritic starts changing > 482°C (900°F)
+        // Austenitic starts changing > 565°C (1050°F)
+        
+        if (matType === "CS") { // Ferritic
+            if (tempC < 482) return 0.4;
+            if (tempC >= 482 && tempC < 510) return 0.5;
+            if (tempC >= 510 && tempC < 538) return 0.7;
+            return 0.7;
+        } else { // Austenitic (SS)
+            // Stays 0.4 until very high temps
+            return 0.4;
+        }
+    }
+
+    function updateStress() {
+        let matKey = document.getElementById("material").value;
+        let tempC = parseInt(document.getElementById("temperature").value);
+        let data = materials[matKey];
+
+        // 1. Get Stress from Lookup
+        // Note: Using a basic lookup. In real life, we interpolate.
+        let S = data.stress[tempC];
+        if (!S) {
+            // Fallback: If exact temp not found, take next highest (Safe) or alert
+            // For this demo, we assume the user picks from the dropdown
+            S = 0; 
+        }
+        document.getElementById("stress").value = S;
+
+        // 2. Update Y Factor
+        let Y = getYFactor(data.type, tempC);
+        document.getElementById("yFactor").value = Y;
+    }
+
+    // Init on load
+    updateMaterialData();
+
+    function calculate() {
+        let P = parseFloat(document.getElementById("pressure").value);
+        let S = parseFloat(document.getElementById("stress").value);
+        let E = parseFloat(document.getElementById("quality").value);
+        let CA = parseFloat(document.getElementById("corrosion").value);
+        let Y = parseFloat(document.getElementById("yFactor").value);
+        let nps = document.getElementById("nps").value;
+
+        if (!P || P <= 0) { alert("Please enter valid Pressure."); return; }
+        if (!S || S <= 0) { alert("Stress not found for this Temp."); return; }
+
+        let od = pipeDB[nps].od;
+        let millTol = 0.875; // 12.5% tolerance
+
+        // ASME B31.3 Formula: t = (P * D) / (2 * (SE + PY))
+        let t_pressure = (P * od) / (2 * ( (S*E) + (P*Y) ));
+        let t_required = t_pressure + CA;
+        let t_nominal_req = t_required / millTol;
+
+        // Find Schedule
+        let recommended = "No Standard Schedule (Too Thick)";
+        let isSafe = false;
+        let actualWall = 0;
+
+        for (let sch of pipeDB[nps].schedules) {
+            if (sch.t >= t_nominal_req) {
+                recommended = sch.n;
+                actualWall = sch.t;
+                isSafe = true;
+                break;
+            }
+        }
+
+        // Display
+        let resBox = document.getElementById("result");
+        resBox.style.display = "block";
+        resBox.className = isSafe ? "" : "fail";
+
+        let date = new Date().toLocaleDateString();
+        let matName = document.getElementById("material").options[document.getElementById("material").selectedIndex].text;
+
+        resBox.innerHTML = `
+            <div style="border-bottom:1px solid #ccc; padding-bottom:5px; margin-bottom:10px;">
+                <strong>CALCULATION REPORT</strong> <span style="float:right; font-size:0.8em; color:#666">${date}</span>
+            </div>
+            <strong>Inputs:</strong><br>
+            • Material: ${matName}<br>
+            • Size: ${nps}" NPS (OD: ${od}")<br>
+            • Cond: ${P} psig @ ${document.getElementById("temperature").value}°C<br>
+            • Factors: E=${E}, Y=${Y}, CA=${CA}"<br>
+            <br>
+            <strong>Results:</strong><br>
+            • Calculated Min Wall (w/ Tol): <strong>${t_nominal_req.toFixed(3)}"</strong><br>
+            • Recommended Schedule: <strong style="color:${isSafe ? '#276749' : '#c53030'}">${recommended}</strong><br>
+            <small>(Actual Schedule Wall: ${actualWall}")</small>
+            <br><br>
+            <div style="text-align:right; font-size:0.8em; color:#888; border-top:1px dashed #ccc; padding-top:5px;">
+                Engineer: Anand Gujarathi
+            </div>
+        `;
+    }
+
+    function downloadPDF() {
+        const element = document.getElementById('report-content');
+        const opt = {
+            margin: 0.3,
+            filename: 'Pipe_Calc_Report.pdf',
+            image: { type: 'jpeg', quality: 0.98 },
+            html2canvas: { scale: 2 },
+            jsPDF: { unit: 'in', format: 'letter', orientation: 'portrait' }
+        };
+        html2pdf().set(opt).from(element).save();
+    }
+</script>
+
+</body>
+</html>
