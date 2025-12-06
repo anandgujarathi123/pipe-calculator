@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pipe Calc Pro | Anand Gujarathi</title>
+    <style>
+        body { font-family: 'Segoe UI', Roboto, Helvetica, sans-serif; background-color: #f0f2f5; max-width: 750px; margin: 2rem auto; padding: 20px; color: #333; }
+        
+        /* Main Calculator Card */
+        .container { background: white; padding: 2.5rem; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.05); }
+        
+        h2 { text-align: center; color: #1a202c; margin-top: 0; margin-bottom: 5px; font-weight: 700; }
+        .subtitle { text-align: center; color: #718096; font-size: 0.95rem; margin-bottom: 30px; }
+        
+        .grid-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+        
+        label { display: block; margin-bottom: 8px; font-weight: 600; font-size: 0.9rem; color: #4a5568; }
+        select, input { width: 100%; padding: 12px; border: 1px solid #e2e8f0; border-radius: 6px; font-size: 1rem; box-sizing: border-box; transition: border-color 0.2s; }
+        select:focus, input:focus { border-color: #3182ce; outline: none; box-shadow: 0 0 0 3px rgba(66, 153, 225, 0.2); }
+        input[readonly] { background-color: #edf2f7; color: #718096; }
+        
+        /* Buttons */
+        .btn-group { display: flex; gap: 15px; margin-top: 25px; }
+        button { flex: 1; border: none; padding: 14px; font-size: 1rem; border-radius: 6px; cursor: pointer; transition: transform 0.1s, box-shadow 0.2s; font-weight: 600; }
+        button:active { transform: translateY(1px); }
+        
+        .btn-calc { background-color: #3182ce; color: white; }
+        .btn-calc:hover { background-color: #2b6cb0; }
+        
+        .btn-pdf { background-color: #38a169; color: white; }
+        .btn-pdf:hover { background-color: #2f855a; }
+
+        /* Results Box */
+        #result { margin-top: 25px; padding: 20px; background-color: #f0fff4; border: 1px solid #c6f6d5; color: #22543d; border-radius: 8px; display: none; line-height: 1.6; }
+        .fail { background-color: #fff5f5; border-color: #fed7d7; color: #c53030; }
+        
+        /* Footer / About Section */
+        .about-section { text-align: center; margin-top: 40px; padding-top: 20px; border-top: 1px solid #e2e8f0; }
+        .about-text { color: #718096; font-size: 0.9rem; margin-bottom: 10px; }
+        .linkedin-link { display: inline-block; text-decoration: none; color: #0077b5; font-weight: 600; border: 1px solid #0077b5; padding: 8px 16px; border-radius: 20px; transition: all 0.2s; font-size: 0.9rem; }
+        .linkedin-link:hover { background-color: #0077b5; color: white; }
+
+        .disclaimer { font-size: 0.75rem; color: #a0aec0; text-align: center; margin-top: 30px; }
+    </style>
+</head>
+<body>
+
+<div class="container" id="report-content">
+    <h2>ASME B31.3 Pipe Calculator</h2>
+    <p class="subtitle">Process Piping Thickness Calculation Sheet</p>
+
+    <div class="grid-row">
+        <div>
+            <label>Material Spec:</label>
+            <select id="material" onchange="updateData()">
+                <option value="A106B">ASTM A106 Gr B (Ferritic)</option>
+                <option value="A312TP316">ASTM A312 TP316 (Austenitic)</option>
+                <option value="A335P11">ASTM A335 P11 (Ferritic)</option>
+            </select>
+        </div>
+        <div>
+            <label>Design Temp (°F):</label>
+            <select id="temperature" onchange="updateData()">
+                <option value="100">Up to 100°F</option>
+                <option value="300">300°F</option>
+                <option value="500">500°F</option>
+                <option value="700">700°F</option>
+                <option value="900">900°F</option>
+                <option value="950">950°F</option>
+                <option value="1000">1000°F</option>
+                <option value="1050">1050°F</option>
+                <option value="1100">1100°F</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="grid-row">
+        <div>
+            <label>Allowable Stress (S) [psi]:</label>
+            <input type="number" id="stress" readonly>
+        </div>
+        <div>
+            <label>Y Coefficient:</label>
+            <input type="number" id="yFactor" readonly>
+        </div>
+    </div>
+
+    <div class="grid-row">
+        <div>
+            <label>Pipe Size (NPS):</label>
+            <select id="nps">
+                <option value="2">2 inch</option>
+                <option value="4">4 inch</option>
+                <option value="6">6 inch</option>
+                <option value="8">8 inch</option>
+            </select>
+        </div>
+        <div>
+            <label>Design Pressure (psig):</label>
+            <input type="number" id="pressure" placeholder="e.g. 600">
+        </div>
+    </div>
+
+    <div class="grid-row">
+        <div>
+            <label>Quality Factor (E):</label>
+            <input type="number" id="quality" value="1.0">
+        </div>
+        <div>
+            <label>Corrosion Allow. (in):</label>
+            <input type="number" id="corrosion" value="0.0625">
+        </div>
+    </div>
+
+    <div id="result"></div>
+
+    <div class="btn-group" data-html2canvas-ignore="true">
+        <button class="btn-calc" onclick="calculate()">Calculate</button>
+        <button class="btn-pdf" onclick="downloadPDF()">Download PDF Report</button>
+    </div>
+</div>
+
+<div class="about-section">
+    <p class="about-text">Developed by <strong>Anand Gujarathi</strong> | Piping Engineer</p>
+    
+    <a href="https://www.linkedin.com/in/https://www.linkedin.com/in/anandgujarathi7/" target="_blank" class="linkedin-link">
+        Connect on LinkedIn
+    </a>
+</div>
+
+<div class="disclaimer">
+    Educational Tool Only. Verify with ASME B31.3 Code.
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+<script>
+    const materialDB = {
+        "A106B": { type: "Ferritic", stress: { 100: 20000, 300: 20000, 500: 18900, 700: 15600, 900: 5900, 950: 4000, 1000: 2500, 1050: 1500, 1100: 1000 } },
+        "A312TP316": { type: "Austenitic", stress: { 100: 20000, 300: 20000, 500: 17500, 700: 16100, 900: 15000, 950: 14700, 1000: 14200, 1050: 13900, 1100: 13700 } },
+        "A335P11": { type: "Ferritic", stress: { 100: 20000, 300: 18900, 500: 17700, 700: 16600, 900: 13600, 950: 10600, 1000: 6900, 1050: 4500, 1100: 2800 } }
+    };
+
+    const pipeDB = {
+        "2": { od: 2.375, schedules: [ {name:"Sch 40", t:0.154}, {name:"Sch 80", t:0.218}, {name:"Sch 160", t:0.344} ] },
+        "4": { od: 4.500, schedules: [ {name:"Sch 40", t:0.237}, {name:"Sch 80", t:0.337}, {name:"Sch 120", t:0.438}, {name:"Sch 160", t:0.531} ] },
+        "6": { od: 6.625, schedules: [ {name:"Sch 40", t:0.280}, {name:"Sch 80", t:0.432}, {name:"Sch 120", t:0.562}, {name:"Sch 160", t:0.719} ] },
+        "8": { od: 8.625, schedules: [ {name:"Sch 20", t:0.250}, {name:"Sch 40", t:0.322}, {name:"Sch 80", t:0.500}, {name:"Sch 160", t:0.906} ] }
+    };
+
+    function getYFactor(matType, temp) {
+        temp = parseInt(temp);
+        if (matType === "Ferritic") {
+            if (temp < 900) return 0.4;
+            if (temp === 950) return 0.5;
+            if (temp >= 1000) return 0.7;
+        } 
+        else if (matType === "Austenitic") {
+            if (temp <= 1050) return 0.4;
+            if (temp === 1100) return 0.5;
+            if (temp > 1100) return 0.7;
+        }
+        return 0.4; 
+    }
+
+    function updateData() {
+        let matKey = document.getElementById("material").value;
+        let tempKey = document.getElementById("temperature").value;
+        let matData = materialDB[matKey];
+        let S = matData.stress[tempKey];
+        document.getElementById("stress").value = S ? S : 0;
+        let Y = getYFactor(matData.type, tempKey);
+        document.getElementById("yFactor").value = Y;
+    }
+    
+    updateData(); 
+
+    function calculate() {
+        let P = parseFloat(document.getElementById("pressure").value);
+        let S = parseFloat(document.getElementById("stress").value);
+        let E = parseFloat(document.getElementById("quality").value);
+        let CA = parseFloat(document.getElementById("corrosion").value);
+        let Y = parseFloat(document.getElementById("yFactor").value);
+        let nps = document.getElementById("nps").value;
+
+        if (!P || P <= 0) { alert("Please enter a valid pressure."); return; }
+        if (!S || S <= 0) { alert("Invalid Stress (Check Temp)."); return; }
+
+        let od = pipeDB[nps].od;
+        let millTol = 0.875; 
+
+        // ASME B31.3 Formula
+        let t_pressure = (P * od) / (2 * ( (S*E) + (P*Y) ));
+        let t_required = t_pressure + CA;
+        let t_nominal_req = t_required / millTol;
+
+        let recommended = "No Schedule Found (Wall too thick)";
+        let isSafe = false;
+        let actualWall = 0;
+
+        for (let sch of pipeDB[nps].schedules) {
+            if (sch.t >= t_nominal_req) {
+                recommended = sch.name;
+                actualWall = sch.t;
+                isSafe = true;
+                break;
+            }
+        }
+
+        let resBox = document.getElementById("result");
+        resBox.style.display = "block";
+        resBox.className = isSafe ? "" : "fail";
+
+        let date = new Date().toLocaleDateString();
+
+        resBox.innerHTML = `
+            <div style="border-bottom: 1px solid #ccc; padding-bottom: 5px; margin-bottom: 10px;">
+                <strong>CALCULATION REPORT</strong> <span style="float:right; color:#777; font-size:0.8em">${date}</span>
+            </div>
+            <strong>Inputs:</strong><br>
+            Size: ${nps}" NPS (OD: ${od}")<br>
+            Material: ${document.getElementById("material").options[document.getElementById("material").selectedIndex].text}<br>
+            Temperature: ${document.getElementById("temperature").value}°F | Pressure: ${P} psig<br>
+            <br>
+            <strong>Results:</strong><br>
+            Calculated t_min (w/ Tol): ${t_nominal_req.toFixed(4)}"<br>
+            Selected Schedule: <strong>${recommended}</strong><br>
+            (Actual Wall: ${actualWall}")
+            <br><br>
+            <div style="font-size: 0.8em; color: #555; text-align: right; border-top: 1px dashed #ccc; padding-top: 5px;">
+                Engineer: Anand Gujarathi
+            </div>
+        `;
+    }
+
+    function downloadPDF() {
+        const element = document.getElementById('report-content');
+        const opt = {
+            margin: 0.5,
+            filename: 'Pipe_Thickness_Calc_AG.pdf',
+            image: { type: 'jpeg', quality: 0.98 },
+            html2canvas: { scale: 2 },
+            jsPDF: { unit: 'in', format: 'letter', orientation: 'portrait' }
+        };
+        html2pdf().set(opt).from(element).save();
+    }
+</script>
+
+</body>
+</html>
